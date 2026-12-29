@@ -356,7 +356,7 @@ if __name__ == "__main__":
 ), f"12 {txt}", font=FONT_SUB)
             draw.text((WIDTH / 2 - (bbox[2] - bbox[0]) / 2, y + 18), f"12 {txt}", font=FONT_SUB, fill=(255, 255, 255))
 
-        elif visual == "division":
+            elif visual == "division":
         divs = ["÷ 2 = 6", "÷ 3 = 4", "÷ 4 = 3", "÷ 6 = 2"]
         for i, txt in enumerate(divs):
             y = cy - 190 + i * 115
