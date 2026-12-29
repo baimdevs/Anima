@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       zip_file:
-        description: 'Nama atau path file ZIP (contoh: project.zip)'
+        description: 'Nama atau path file ZIP (contoh: reels-12-bulan.zip)'
         required: true
         default: 'reels-12-bulan.zip'
 
@@ -20,10 +20,11 @@ jobs:
         with:
           ref: main
 
-         - name: Unzip file
-     run: |
-       unzip -o "${{ github.event.inputs.zip_file }}" -x ".github/workflows/*" -d .
-       rm -f "${{ github.event.inputs.zip_file }}"
+      - name: Unzip file (kecuali folder workflows)
+        run: |
+          unzip -o "${{ github.event.inputs.zip_file }}" -x ".github/workflows/*" -d .
+          # Hapus baris di bawah ini kalau file .zip masih mau disimpan
+          rm -f "${{ github.event.inputs.zip_file }}"
 
       - name: Commit dan Push ke main
         run: |
@@ -32,4 +33,3 @@ jobs:
           git add .
           git commit -m "Extract ${{ github.event.inputs.zip_file }} ke branch main" || exit 0
           git push origin main
-          
