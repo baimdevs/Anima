@@ -324,7 +324,7 @@ def render_video():
             prog_total = min(1.0, t / max(total_dur, 0.1))
             draw.rectangle([0, 0, int(WIDTH * prog_total), 16], fill=s["accent"])
 
-            bbox_h = draw.multiline_bbox((0, 0), s["headline"], font=FONT_TITLE, align="center", spacing=12)
+            bbox_h = draw.multiline_textbbox((0, 0), s["headline"], font=FONT_TITLE, align="center", spacing=12)
             hw = bbox_h[2] - bbox_h[0]
             draw.multiline_text((WIDTH / 2 - hw / 2 + shake_x, 150), s["headline"], font=FONT_TITLE, fill=s["accent"], align="center", spacing=12)
 
@@ -332,7 +332,7 @@ def render_video():
             draw_character(draw, WIDTH // 2 + shake_x, 1210, s["mood"], t)
 
             draw.rounded_rectangle([70, 1600, WIDTH - 70, 1840], radius=30, fill=(10, 12, 20), outline=s["accent"], width=4)
-            bbox_c = draw.multiline_bbox((0, 0), wrapped_cap, font=FONT_SUB, align="center", spacing=8)
+            bbox_c = draw.multiline_textbbox((0, 0), wrapped_cap, font=FONT_SUB, align="center", spacing=8)
             cw, ch = bbox_c[2] - bbox_c[0], bbox_c[3] - bbox_c[1]
             draw.multiline_text((WIDTH / 2 - cw / 2, 1720 - ch / 2), wrapped_cap, font=FONT_SUB, fill=(255, 255, 255), align="center", spacing=8)
 
