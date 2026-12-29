@@ -20,11 +20,10 @@ jobs:
         with:
           ref: main
 
-      - name: Unzip file
-        run: |
-          unzip -o "${{ github.event.inputs.zip_file }}" -d .
-          # Hapus baris di bawah ini kalau file .zip masih mau disimpan
-          rm -f "${{ github.event.inputs.zip_file }}"
+         - name: Unzip file
+     run: |
+       unzip -o "${{ github.event.inputs.zip_file }}" -x ".github/workflows/*" -d .
+       rm -f "${{ github.event.inputs.zip_file }}"
 
       - name: Commit dan Push ke main
         run: |
