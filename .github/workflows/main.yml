@@ -1,0 +1,35 @@
+name: Render Reels 12 Bulan
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg & Font
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+
+      - name: Install Python packages
+        run: pip install -r requirements.txt
+
+      - name: Render Video Reels
+        run: python make_video.py
+
+      - name: Upload hasil video
+        uses: actions/upload-artifact@v4
+        with:
+          name: reels-12-bulan
+          path: output_reels.mp4
+          
