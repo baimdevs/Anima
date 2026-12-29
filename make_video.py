@@ -356,12 +356,14 @@ if __name__ == "__main__":
 ), f"12 {txt}", font=FONT_SUB)
             draw.text((WIDTH / 2 - (bbox[2] - bbox[0]) / 2, y + 18), f"12 {txt}", font=FONT_SUB, fill=(255, 255, 255))
 
-    elif visual == "cta":
-        draw.rounded_rectangle([140, cy - 120, 940, cy + 120], radius=40, fill=(38, 43, 60), outline=accent, width=7)
-        txt = "KOMEN DI BAWAH"
-        bbox = draw.textbbox((0, 0), txt, font=FONT_SUB)
-        draw.text((WIDTH / 2 - (bbox[2] - bbox[0]) / 2, cy - 26), txt, font=FONT_SUB, fill=accent)
-
+        elif visual == "division":
+        divs = ["÷ 2 = 6", "÷ 3 = 4", "÷ 4 = 3", "÷ 6 = 2"]
+        for i, txt in enumerate(divs):
+            y = cy - 190 + i * 115
+            pop = 0 if local_t > i * 0.4 else 80
+            draw.rounded_rectangle([190 + pop, y, 890 - pop, y + 88], radius=24, fill=(48, 38, 76), outline=accent, width=5)
+            bbox = draw.textbbox((0, 0), f"12 {txt}", font=FONT_SUB)
+            draw.text((WIDTH / 2 - (bbox[2] - bbox[0]) / 2, y + 18), f"12 {txt}", font=FONT_SUB, fill=(255, 255, 255))
 
 def wrap_text(text, max_chars=30):
     words = text.split()
