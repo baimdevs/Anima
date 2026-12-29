@@ -52,7 +52,7 @@ SCENES = [
     {
         "id": 5,
         "text": "Uniknya lagi, angka 12 itu bisa dibagi 2, 3, 4, dan 6. Jadi jauh lebih enak dipakai buat membagi musim dan jadwal kerja.",
-        "headline": "12 ÷ 2, 3, 4, 6\nPAS BANGET!",
+        "headline": "12 / 2, 3, 4, 6\nPAS BANGET!",
         "mood": "happy",
         "visual": "division",
         "bg": (30, 24, 48),
@@ -91,7 +91,6 @@ FONT_CARD = get_font(40)
 def generate_tts():
     for s in SCENES:
         out_wav = f"{OUT_DIR}/scene_{s['id']}.wav"
-        # length-scale 0.92 sedikit mempercepat tempo biar pas buat Reels
         proc = subprocess.Popen(
             [
                 "piper",
@@ -197,7 +196,7 @@ def draw_visual(draw, visual, accent, t, local_t, dur):
             draw.text((x - tw / 2, cy - th / 2 + scale_y - 10), label, font=FONT_BIG, fill=col)
 
     elif visual == "roman_cal":
-        cols, rows = 5, 2
+        cols = 5
         w_box, h_box, gap = 150, 130, 22
         start_x = (WIDTH - (cols * w_box + (cols - 1) * gap)) // 2
         start_y = cy - 140
@@ -236,19 +235,20 @@ def draw_visual(draw, visual, accent, t, local_t, dur):
             draw.text((x - (bbox[2] - bbox[0]) / 2, y - 62), name, font=FONT_BIG, fill=(15, 23, 42))
 
     elif visual == "division":
-        divs = ["÷ 2 = 6", "÷ 3 = 4", "÷ 4 = 3", "÷ 6 = 2"]
-        for i, txt in enumerate(divs):
+        divs = ["12 / 2 = 6", "12 / 3 = 4", "12 / 4 = 3", "12 / 6 = 2"]
+        for i, label in enumerate(divs):
             y = cy - 190 + i * 115
             pop = 0 if local_t > i * 0.4 else 80
             draw.rounded_rectangle([190 + pop, y, 890 - pop, y + 88], radius=24, fill=(48, 38, 76), outline=accent, width=5)
-            bbox = draw.textbbox((0, 0), f"12 {txt}", font=FONT_SUB)
-            draw.text((WIDTH / 2 - (bbox[2] - bbox[0]) / 2, y + 18), f"12 {txt}", font=FONT_SUB, fill=(255, 255, 255))
+            bbox = draw.textbbox((0, 0), label, font=FONT_SUB)
+            tw = bbox[2] - bbox[0]
+            draw.text((WIDTH / 2 - tw / 2, y + 18), label, font=FONT_SUB, fill=(255, 255, 255))
 
     elif visual == "cta":
         draw.rounded_rectangle([140, cy - 120, 940, cy + 120], radius=40, fill=(38, 43, 60), outline=accent, width=7)
-        txt = "KOMEN DI BAWAH"
-        bbox = draw.textbbox((0, 0), txt, font=FONT_SUB)
-        draw.text((WIDTH / 2 - (bbox[2] - bbox[0]) / 2, cy - 26), txt, font=FONT_SUB, fill=accent)
+        label = "KOMEN DI BAWAH"
+        bbox = draw.textbbox((0, 0), label, font=FONT_SUB)
+        draw.text((WIDTH / 2 - (bbox[2] - bbox[0]) / 2, cy - 26), label, font=FONT_SUB, fill=accent)
 
 
 def wrap_text(text, max_chars=30):
@@ -353,117 +353,4 @@ def render_video():
 
 if __name__ == "__main__":
     render_video()
-), f"12 {txt}", font=FONT_SUB)
-            draw.text((WIDTH / 2 - (bbox[2] - bbox[0]) / 2, y + 18), f"12 {txt}", font=FONT_SUB, fill=(255, 255, 255))
-
-            elif visual == "division":
-        divs = ["÷ 2 = 6", "÷ 3 = 4", "÷ 4 = 3", "÷ 6 = 2"]
-        for i, txt in enumerate(divs):
-            y = cy - 190 + i * 115
-            pop = 0 if local_t > i * 0.4 else 80
-            draw.rounded_rectangle([190 + pop, y, 890 - pop, y + 88], radius=24, fill=(48, 38, 76), outline=accent, width=5)
-            bbox = draw.textbbox((0, 0), f"12 {txt}", font=FONT_SUB)
-            draw.text((WIDTH / 2 - (bbox[2] - bbox[0]) / 2, y + 18), f"12 {txt}", font=FONT_SUB, fill=(255, 255, 255))
-
-def wrap_text(text, max_chars=30):
-    words = text.split()
-    lines, cur = [], []
-    for w in words:
-        if sum(len(x) for x in cur) + len(cur) + len(w) <= max_chars:
-            cur.append(w)
-        else:
-            lines.append(" ".join(cur))
-            cur = [w]
-    if cur:
-        lines.append(" ".join(cur))
-    return "\n".join(lines)
-
-
-def render_video():
-    print("1) Generate suara TTS...")
-    asyncio.run(generate_tts())
-
-    durations = []
-    concat_txt = f"{OUT_DIR}/audio_list.txt"
-    with open(concat_txt, "w") as f:
-        for s in SCENES:
-            p = f"{OUT_DIR}/scene_{s['id']}.mp3"
-            durations.append(get_audio_duration(p))
-            f.write(f"file '{os.path.abspath(p)}'\n")
-
-    voice_all = f"{OUT_DIR}/voice_all.mp3"
-    subprocess.run([
-        "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", concat_txt,
-        "-c", "copy", voice_all
-    ], check=True)
-
-    total_dur = sum(durations)
-    print(f"Total durasi: {total_dur:.2f} detik")
-
-    bgm_wav = f"{OUT_DIR}/bgm.wav"
-    print("2) Generate musik latar (BGM)...")
-    generate_bgm(total_dur + 1.0, bgm_wav)
-
-    mixed_audio = f"{OUT_DIR}/mixed.m4a"
-    subprocess.run([
-        "ffmpeg", "-y", "-i", voice_all, "-i", bgm_wav,
-        "-filter_complex", "[0:a]volume=1.0[v];[1:a]volume=0.45[b];[v][b]amix=inputs=2:duration=first:dropout_transition=2[out]",
-        "-map", "[out]", "-c:a", "aac", "-b:a", "192k", mixed_audio
-    ], check=True)
-
-    print("3) Render frame 2D motion graphics...")
-    raw_video = f"{OUT_DIR}/video_raw.mp4"
-    ffmpeg_cmd = [
-        "ffmpeg", "-y",
-        "-f", "rawvideo", "-vcodec", "rawvideo",
-        "-s", f"{WIDTH}x{HEIGHT}", "-pix_fmt", "rgb24", "-r", str(FPS),
-        "-i", "-",
-        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "veryfast", "-crf", "22",
-        raw_video
-    ]
-    proc = subprocess.Popen(ffmpeg_cmd, stdin=subprocess.PIPE)
-
-    global_t = 0.0
-    for s, dur in zip(SCENES, durations):
-        n_frames = max(1, int(round(dur * FPS)))
-        wrapped_cap = wrap_text(s["text"], 30)
-        for f_idx in range(n_frames):
-            local_t = f_idx / FPS
-            t = global_t + local_t
-            img = Image.new("RGB", (WIDTH, HEIGHT), s["bg"])
-            draw = ImageDraw.Draw(img)
-
-            shake_x = int(math.sin(t * 45) * 8) if (s["id"] == 1 and local_t < 1.2) else 0
-
-            prog_total = min(1.0, t / max(total_dur, 0.1))
-            draw.rectangle([0, 0, int(WIDTH * prog_total), 16], fill=s["accent"])
-
-            bbox_h = draw.multiline_bbox((0, 0), s["headline"], font=FONT_TITLE, align="center", spacing=12)
-            hw = bbox_h[2] - bbox_h[0]
-            draw.multiline_text((WIDTH / 2 - hw / 2 + shake_x, 150), s["headline"], font=FONT_TITLE, fill=s["accent"], align="center", spacing=12)
-
-            draw_visual(draw, s["visual"], s["accent"], t, local_t, dur)
-            draw_character(draw, WIDTH // 2 + shake_x, 1210, s["mood"], t)
-
-            draw.rounded_rectangle([70, 1600, WIDTH - 70, 1840], radius=30, fill=(10, 12, 20), outline=s["accent"], width=4)
-            bbox_c = draw.multiline_bbox((0, 0), wrapped_cap, font=FONT_SUB, align="center", spacing=8)
-            cw, ch = bbox_c[2] - bbox_c[0], bbox_c[3] - bbox_c[1]
-            draw.multiline_text((WIDTH / 2 - cw / 2, 1720 - ch / 2), wrapped_cap, font=FONT_SUB, fill=(255, 255, 255), align="center", spacing=8)
-
-            proc.stdin.write(img.tobytes())
-        global_t += dur
-
-    proc.stdin.close()
-    proc.wait()
-
-    print("4) Gabungkan video + audio...")
-    final_mp4 = "output_reels.mp4"
-    subprocess.run([
-        "ffmpeg", "-y", "-i", raw_video, "-i", mixed_audio,
-        "-c:v", "copy", "-c:a", "copy", "-shortest", final_mp4
-    ], check=True)
-    print(f"SELESAI! File: {final_mp4}")
-
-
-if __name__ == "__main__":
-    render_video()
+    
